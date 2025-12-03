@@ -2,11 +2,15 @@ import OrdenService from '../services/orden.js';
 
 
 export const obtenerDetalleOrden = async (req, res) => {
-   
-    const idOrden = req.params.id; 
-    
+   
+    const idOrden = req.params.id; 
+    
+    
+    const idUsuario = req.usuario.id; 
 
-    const idUsuario = req.userId; 
+    if (!idUsuario) {
+        return res.status(401).json({ message: 'Usuario no autenticado.' });
+    }
 
     if (!idUsuario) {
         return res.status(401).json({ message: 'Usuario no autenticado.' });
@@ -15,6 +19,7 @@ export const obtenerDetalleOrden = async (req, res) => {
     try {
        
         const detalleCompleto = await OrdenService.obtenerDetalleOrden(idOrden, idUsuario);
+// ...
 
         if (!detalleCompleto) {
             return res.status(404).json({ message: 'Orden no encontrada o no pertenece a este usuario.' });
@@ -29,10 +34,14 @@ export const obtenerDetalleOrden = async (req, res) => {
 };
 
 export const checkout = async (req, res) => {
-  try {
-    const { idUsuario } = req.body
+    try {
+        
+        const idUsuario = req.usuario.id; 
 
-    const items = await ItemCarrito.findAll()
+       
+        const items = await ItemCarrito.findAll({
+            where: { idUsuario: idUsuario } 
+        })
     if (!items.length)
       return res.status(400).json({ error: 'Carrito vacío' })
 
@@ -56,12 +65,20 @@ export const checkout = async (req, res) => {
     res.status(500).json({ error: 'Error en checkout' })
   }
 }
+
+
 export const listarOrdenes = async (req, res) => {
-    try {
-        const ordenes = await ordenRepo.findAll();
-        return res.status(200).json(ordenes ?? []);
-    } catch (error) {
-        console.error('Error al listar ordenes:', error);
-        return res.status(500).json({ message: 'Error al listar ordenes' });
-    }
+    
+    const idUsuario = req.usuario.id; 
+
+    try {
+        
+        const ordenes = await ordenRepo.findAll({
+            where: { idUsuario: idUsuario } 
+        });
+        return res.status(200).json(ordenes ?? []);
+    } catch (error) {
+        console.error('Error al listar ordenes:', error);
+        return res.status(500).json({ message: 'Error al listar ordenes' });
+    }
 }
